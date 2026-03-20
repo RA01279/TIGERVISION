@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TIGER VISION — Reed's Performance Platform</title>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.min.js"></script>
+  <style>
+    /* ── CSS Variables ── */
+    :root {
+      --bg: #0A1A0F;
+      --surface: #0F2318;
+      --surface2: #162D1E;
+      --border: #1E3D28;
+      --text: #F0FFF4;
+      --muted: #6EE7B0;
+      --faint: #2D5A3D;
+      --faint2: #2D5A3D;
+      --gold: #C9A84C;
+      --gold2: #F5D47A;
+      --green: #16A34A;
+      --red: #EF4444;
+      --mono: 'Courier New', monospace;
+      --r: 6px;
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 14px; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    textarea, input, select {
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--faint); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold); }
+
+    /* ── App Header ── */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .ah-brand {
+      font-family: var(--mono);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--gold);
+    }
+    .ah-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    /* ── App Body ── */
+    .app-body {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    /* ── CADDIE Launch Block ── */
+    .tv-launch {
+      background: linear-gradient(135deg, #0F2318 0%, #0A1A0F 100%);
+      border: 1px solid var(--gold);
+      border-radius: var(--r);
+      padding: 32px 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 36px;
+      position: relative;
+      overflow: hidden;
+    }
+    .tv-launch::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--gold2), var(--gold));
+    }
+    .tvl-left { flex: 1; }
+    .tvl-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .tvl-name {
+      font-family: var(--mono);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .tvl-desc {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.6;
+    }
+    .tvl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--gold);
+      color: #0A1A0F;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 13px 28px;
+      border-radius: var(--r);
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+    .tvl-btn:hover {
+      background: var(--gold2);
+      transform: translateY(-1px);
+    }
+
+    /* ── Section Label ── */
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* ── Tool Grid ── */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 700px) {
+      .tool-grid { grid-template-columns: 1fr; }
+      .tv-launch { flex-direction: column; align-items: flex-start; }
+      .tvl-btn { width: 100%; justify-content: center; }
+      .app-header { padding: 0 16px; }
+      .app-body { padding: 20px 14px 60px; }
+    }
+
+    /* ── Tool Card ── */
+    .tool-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 20px 22px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+      border-left: 3px solid var(--border);
+      position: relative;
+    }
+    .tool-card:hover {
+      border-color: var(--gold);
+      border-left-color: var(--gold);
+      transform: translateY(-1px);
+    }
+    .tc-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .tc-name {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .tc-desc {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* ── Panel ── */
+    .panel {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: 580px;
+      max-width: 100vw;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.22s cubic-bezier(0.4,0,0.2,1);
+      overflow: hidden;
+    }
+    .panel.open {
+      transform: translateX(0);
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+      flex-shrink: 0;
+    }
+    .ph-name {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--gold);
+    }
+    .ph-sub {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+    .panel-close {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 16px;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--r);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .panel-close:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    /* ── Panel Overlay ── */
+    .panel-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 199;
+      display: none;
+    }
+    .panel-overlay.open { display: block; }
+
+    /* ── Upload Zone ── */
+    .upload-zone {
+      border: 1.5px dashed var(--border);
+      border-radius: var(--r);
+      padding: 28px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s;
+      margin-bottom: 16px;
+    }
+    .upload-zone:hover { border-color: var(--gold); }
+    .uz-icon { font-size: 28px; margin-bottom: 6px; }
+    .uz-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .uz-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .uz-status {
+      font-size: 11px;
+      color: var(--green);
+      margin-top: 6px;
+      min-height: 16px;
+    }
+
+    /* ── Field Groups ── */
+    .field-group {
+      margin-bottom: 20px;
+    }
+    .fg {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .fg label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .fg input,
+    .fg select,
+    .fg textarea {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 9px 12px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+    .fg input:focus,
+    .fg select:focus,
+    .fg textarea:focus {
+      border-color: var(--gold);
+    }
+    .fg select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236EE7B0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
+      cursor: pointer;
+    }
+    .fg select option {
+      background: var(--surface2);
+      color: var(--text);
+    }
+    .fg textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    .fl {
+      flex: 1;
+    }
+    .field-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .field-row.one { flex-direction: column; }
+    .field-row.two { flex-direction: row; align-items: flex-start; }
+    .field-row.three { flex-direction: row; align-items: flex-start; }
+    @media (max-width: 700px) {
+      .field-row.two,
+      .field-row.three { flex-direction: column; }
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: var(--r);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+    .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .btn-p {
+      background: var(--gold);
+      color: #0A1A0F;
+    }
+    .btn-p:hover { background: var(--gold2); opacity: 1; }
+    .btn-o {
+      background: transparent;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+    }
+    .btn-o:hover { background: rgba(201,168,76,0.1); opacity: 1; }
+    .btn-g {
+      background: var(--green);
+      color: #fff;
+    }
+    .btn-g:hover { opacity: 0.88; }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Manual Toggle ── */
+    .manual-toggle {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 0.8px;
+      margin-bottom: 12px;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .manual-toggle:hover { color: var(--gold); }
+    .manual-body {
+      display: none;
+    }
+    .manual-body.open { display: block; }
+
+    /* ── Launch Modal ── */
+    .launch-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .launch-modal.open { display: flex; }
+    .lm-box {
+      background: var(--surface);
+      border: 1px solid var(--gold);
+      border-radius: var(--r);
+      padding: 28px 32px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .lm-title {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--gold);
+    }
+    .lm-hint {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .lm-textarea {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 12px;
+      color: var(--text);
+      font-size: 12px;
+      font-family: var(--mono);
+      line-height: 1.6;
+      resize: none;
+      min-height: 220px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+    .lm-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: var(--surface2);
+      border: 1px solid var(--gold);
+      border-radius: var(--r);
+      padding: 10px 18px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+      z-index: 400;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── SCOUT History ── */
+    .scout-history-wrap {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .sh-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    #scout-history-panel .sh-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* ── SG Bar ── */
+    .sg-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 12px 0;
+    }
+    .sg-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+    .sg-label {
+      width: 110px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .sg-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .sg-bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--gold);
+      transition: width 0.5s;
+    }
+    .sg-val {
+      width: 36px;
+      text-align: right;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    /* ── Divider ── */
+    .tool-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-header">
+    <div class="ah-brand">TIGER VISION</div>
+    <div class="ah-sub">Reed · Tennessee Golf</div>
+  </div>
+
+  <div class="app-body">
+
+    <!-- CADDIE Launch Block -->
+    <div class="tv-launch">
+      <div class="tvl-left">
+        <div class="tvl-label">AI Performance Partner</div>
+        <div class="tvl-name">CADDIE</div>
+        <div class="tvl-desc">Your personal Tour-prep coach. Stats, drills, course management, swing library — everything in one place.</div>
+      </div>
+      <a class="tvl-btn" href="#" id="caddie-launch-btn" target="_blank">↗ Launch CADDIE</a>
+    </div>
+
+    <!-- Tool Grid -->
+    <div class="section-label">PERFORMANCE TOOLS</div>
+    <div class="tool-grid" id="tool-grid"></div>
+
+    <!-- Panels container -->
+    <div id="panels-container"></div>
+
+  </div>
+
+  <!-- Panel overlay -->
+  <div class="panel-overlay" id="panel-overlay" onclick="closeAllPanels()"></div>
+
+  <!-- Launch Modal -->
+  <div class="launch-modal" id="launch-modal">
+    <div class="lm-box">
+      <div class="lm-title">CADDIE — Ready to Launch</div>
+      <div class="lm-hint">Prompt assembled. Click Open to load in Claude with your data pre-filled.</div>
+      <textarea class="lm-textarea" id="lm-text" readonly></textarea>
+      <div class="lm-actions">
+        <a class="btn btn-p" id="lm-link" href="#" target="_blank" onclick="closeLaunch()">↗ Open in Claude</a>
+        <button class="btn btn-o" onclick="copyLaunch()">📋 Copy Prompt</button>
+        <button class="btn btn-o" onclick="closeLaunch()">✕ Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ═══════════════════════════════════════════════
+       TIGER VISION — CADDIE Platform
+       Reed | University of Tennessee Golf
+    ═══════════════════════════════════════════════ */
+
+    /* ── CADDIE Prompt ── */
+    const CADDIE_PROMPT = "Begin TIGER VISION session for Reed. You are CADDIE — Reed's AI performance partner. Reed is a senior on the University of Tennessee golf team working toward a PGA Tour card. You know his game deeply: track his stats, analyze patterns, build practice plans, and give him the honest feedback a Tour-caliber coach would give. Ask Reed what he needs today.";
+
+    /* ── TOOLS ── */
+    const TOOLS = [
+      {
+        id: 'scout',
+        num: '01',
+        name: 'SCOUT',
+        shortDesc: 'Round stats entry. Strokes Gained breakdown. Tracks every round.',
+        fields: [
+          {row:[{id:'date',label:'Date',ph:'e.g. April 1, 2026'},{id:'course',label:'Course',ph:'e.g. Holston Hills CC'}]},
+          {row:[{id:'score',label:'Score',ph:'e.g. 69'},{id:'par',label:'Par',ph:'e.g. 72'},{id:'tournament',label:'Tournament',type:'select',opts:['Practice Round','Stroke Play Tournament','Match Play','SEC Event','Qualifier']}]},
+          {row:[{id:'fh',label:'Fairways Hit',ph:'e.g. 10'},{id:'fhatt',label:'Fairways Attempted',ph:'e.g. 14'}]},
+          {row:[{id:'gir',label:'Greens in Regulation',ph:'e.g. 12'},{id:'putts',label:'Total Putts',ph:'e.g. 29'}]},
+          {row:[{id:'ud',label:'Up & Downs Made',ph:'e.g. 4'},{id:'udatt',label:'Up & Downs Attempted',ph:'e.g. 6'}]},
+          {row:[{id:'ss',label:'Sand Saves Made',ph:'e.g. 1'},{id:'ssatt',label:'Sand Save Attempts',ph:'e.g. 2'}]},
+          {row:[{id:'dist',label:'Avg Driving Distance',ph:'e.g. 295'},{id:'prox',label:'Avg Proximity (feet)',ph:'e.g. 22'}]},
+          {row:[{id:'notes',label:'Round Notes',ph:'e.g. Driver felt off, wedges sharp, 3-putted 14...',type:'textarea'}]},
+        ],
+        prompt: (d) => `Analyze this round for Reed (UT senior, targeting PGA Tour):\n\nDate: ${d.date}\nCourse: ${d.course} | Event: ${d.tournament}\nScore: ${d.score} (Par ${d.par}) — ${d.score&&d.par?(d.score-d.par>0?'+':'')+(d.score-d.par):''}\nFairways: ${d.fh}/${d.fhatt} (${d.fh&&d.fhatt?((d.fh/d.fhatt)*100).toFixed(0):'?'}%)\nGIR: ${d.gir}/18 (${d.gir?((d.gir/18)*100).toFixed(0):'?'}%)\nPutts: ${d.putts} total\nUp & Down: ${d.ud}/${d.udatt}\nSand Saves: ${d.ss}/${d.ssatt}\nDriving Dist: ${d.dist} yards avg\nProximity: ${d.prox} feet avg\n${d.notes?'Notes: '+d.notes+'\n':''}\n\nProduce:\n## ROUND SUMMARY\nScore vs par, key stat line, one-sentence read on the round.\n\n## STROKES GAINED ESTIMATE\nTable: Category | Reed | Scratch Baseline | Est. SG | Verdict\nCategories: SG: Off the Tee, SG: Approach, SG: Short Game, SG: Putting, SG: Total\nUse scratch baselines: FH% ~62%, GIR ~70%, Putts/round ~29, Up/Down ~55%, Sand Save ~50%\n\n## WHERE THE ROUND WAS WON/LOST\n3 bullet points. Be specific — what cost strokes, what saved strokes.\n\n## PRIORITY FOR NEXT PRACTICE\nTop 2 things Reed should work on based on this round's data.\n\n## TOUR BENCHMARK CHECK\nHow does this round compare to what a PGA Tour card requires? Honest assessment.`
+      },
+      {
+        id: 'range',
+        num: '02',
+        name: 'RANGE',
+        shortDesc: 'Practice plan generator. Drills built around your current miss.',
+        fields: [
+          {row:[{id:'miss',label:'Current Miss',type:'select',opts:['Block Right','Pull Left','Push','Pull-Hook','Fade (intentional)','Draw (intentional)','High Thin','Low Chunk','Inconsistent Contact','Yips (putts)','Distance Control (putts)']},{id:'focus',label:'Focus Area',type:'select',opts:['Driver / Off the Tee','Long Irons (3-5i)','Mid Irons (6-8i)','Wedges (50-120 yards)','Chipping / Bump & Run','Pitching / Flop Shots','Bunker Play','Putting','Full Game Session','Pre-Tournament Prep']}]},
+          {row:[{id:'duration',label:'Session Length',type:'select',opts:['30 minutes','60 minutes','90 minutes','2 hours','Half Day']},{id:'upcoming',label:'Tournament This Week?',type:'select',opts:['No tournament','Tournament in 1-2 days','Tournament tomorrow','Tournament today — warmup only']}]},
+          {row:[{id:'working',label:"What You're Working On",ph:'e.g. Keeping lag through impact, staying connected on backswing...',type:'textarea'}]},
+        ],
+        prompt: (d) => `Build a practice plan for Reed (UT senior, targeting PGA Tour).\n\nSession: ${d.duration} | Focus: ${d.focus}\nCurrent miss: ${d.miss}\nTournament timing: ${d.upcoming}\nWorking on: ${d.working||'General improvement'}\n\nProduce:\n## SESSION PLAN — ${(d.duration||'').toUpperCase()}\nStructured minute-by-minute breakdown.\n\n## DRILLS\nFor each drill: Name, Setup, Reps/Time, What to feel, Success indicator.\nMinimum 4 drills specific to the miss and focus area.\n\n## KEY FEELS FOR TODAY\n3 simple swing thoughts or feels — not technical, just feels Reed can take to the course.\n\n## FEEDBACK CHECKPOINTS\nHow Reed knows the drill is working. What to look for in ball flight and contact.\n\n## CARRY FORWARD\nOne thing to take from the range to the course today.`
+      },
+      {
+        id: 'loop',
+        num: '03',
+        name: 'LOOP',
+        shortDesc: 'Course management. Hole-by-hole strategy built for your game.',
+        fields: [
+          {row:[{id:'course',label:'Course Name',ph:'e.g. Holston Hills CC, Knoxville TN'},{id:'event',label:'Event Type',type:'select',opts:['Stroke Play — Tournament','Match Play','Casual / Practice Round','Qualifier','SEC Championship']}]},
+          {row:[{id:'conditions',label:'Conditions',ph:'e.g. Firm and fast, wind 15mph SW, cold morning...'},{id:'tendencies',label:"Reed's Tendencies",ph:'e.g. Misses right with driver, strong iron player, great lag putter...'}]},
+          {row:[{id:'pinsheets',label:'Pin Sheet / Hole Notes',ph:'Paste hole-by-hole yardages, pin positions, or any course notes...',type:'textarea'}]},
+        ],
+        prompt: (d) => `Build a course management plan for Reed (UT senior, targeting PGA Tour).\n\nCourse: ${d.course} | Event: ${d.event}\nConditions: ${d.conditions||'Standard'}\nReed's tendencies: ${d.tendencies||'Not specified'}\n${d.pinsheets?'Course/pin notes:\n'+d.pinsheets+'\n':''}\n\nProduce:\n## GAME PLAN — ${(d.course||'').toUpperCase()}\nOne paragraph: overall strategy for this course and these conditions.\n\n## HOLE-BY-HOLE STRATEGY\nFor each hole (or key holes if full card not provided):\nHole # | Par | Tee Shot | Approach Zone | Where to Miss | Flag Attack? | Key Note\n\n## SCORING ZONES\nWhich holes are birdie opportunities? Which are danger holes? Which are par-and-move-on?\n\n## DECISION FRAMEWORK\nWhen to attack. When to lay up. How to manage Reed's tendencies under pressure.\n\n## PRE-ROUND FOCUS\n3 things Reed commits to before the first tee. Simple, executable.`
+      },
+      {
+        id: 'film',
+        num: '04',
+        name: 'FILM',
+        shortDesc: 'Swing library. Log sessions, coach notes, feel cues, video links.',
+        fields: [
+          {row:[{id:'date',label:'Session Date',ph:'e.g. April 1, 2026'},{id:'coach',label:'Coach',ph:'e.g. Coach Williams'}]},
+          {row:[{id:'tags',label:'Tags / Focus',ph:'e.g. Takeaway, lag, impact position, downswing plane'},{id:'videolink',label:'Video Link',ph:'e.g. Paste YouTube, Hudl, or Drive link'}]},
+          {row:[{id:'coachfeedback',label:'Coach Feedback',ph:'e.g. Clubface shutting at P3, need more hip clearance through impact...',type:'textarea'}]},
+          {row:[{id:'feels',label:'Feel Cues That Worked',ph:'e.g. Feel like left arm is connected, lag feel like holding a tray...',type:'textarea'}]},
+          {row:[{id:'notes',label:'Session Notes',ph:'e.g. Breakthrough on driver takeaway, irons still pushing...',type:'textarea'}]},
+        ],
+        prompt: (d) => `Analyze this swing session log for Reed (UT senior, targeting PGA Tour).\n\nDate: ${d.date} | Coach: ${d.coach||'Self-directed'}\nFocus: ${d.tags||'General'}\nVideo: ${d.videolink||'Not linked'}\n\nCoach feedback: ${d.coachfeedback||'None logged'}\nFeel cues that worked: ${d.feels||'None logged'}\nNotes: ${d.notes||'None'}\n\nProduce:\n## SESSION SUMMARY\nWhat was worked on and what was accomplished.\n\n## KEY TECHNICAL CHANGES\nWhat specifically changed. Reference any coach feedback. Be precise.\n\n## FEELS TO RETAIN\nThe feel cues that worked — frame them simply so Reed can recall them on the course.\n\n## WHAT TO MONITOR NEXT SESSION\nWhat to check first at the start of the next range session to confirm the change held.\n\n## TRANSFER PLAN\nHow to take this swing change from the range to the course without overthinking it.`
+      },
+      {
+        id: 'debrief',
+        num: '05',
+        name: 'DEBRIEF',
+        shortDesc: 'Post-round pattern recognition. What cost strokes. What to fix.',
+        fields: [
+          {row:[{id:'result',label:'Result / Score',ph:'e.g. 71 (-1), T3 at SEC qualifier'},{id:'course',label:'Course / Event',ph:'e.g. Holston Hills CC — SEC Qualifier'}]},
+          {row:[{id:'mental',label:'Mental / Momentum Moments',ph:'e.g. Bogeyed 10, 11, 12 after making triple on 9. Bounced back with birdie 13...',type:'textarea'}]},
+          {row:[{id:'misses',label:'Recurring Misses',ph:'e.g. Blocked driver right on 3, 7, 15. Three-putted from inside 15 feet twice...',type:'textarea'}]},
+          {row:[{id:'wins',label:'What Worked',ph:'e.g. Wedge game was sharp inside 100 yards, lag putting felt great...',type:'textarea'}]},
+        ],
+        prompt: (d) => `Post-round debrief for Reed (UT senior, targeting PGA Tour).\n\nResult: ${d.result||'Not specified'} | Course/Event: ${d.course||'Not specified'}\n\nMental/momentum: ${d.mental||'Not provided'}\nRecurring misses: ${d.misses||'Not provided'}\nWhat worked: ${d.wins||'Not provided'}\n\nProduce:\n## ROUND VERDICT\nOne honest paragraph. What type of round was this? What did it reveal?\n\n## STROKE LEAKAGE ANALYSIS\nWhere did the strokes go? Rank the biggest issues by impact (1 = most costly).\n\n## PATTERN RECOGNITION\nAre these misses/issues recurring across multiple rounds? What does the pattern say?\n\n## MENTAL PERFORMANCE\nHow did Reed handle pressure moments? What would a Tour player have done differently?\n\n## 3-PRIORITY IMPROVEMENT PLAN\n1. [Highest priority — most strokes gained if fixed]\n2. [Second priority]\n3. [Third priority]\nFor each: what to work on, how to practice it, what success looks like.\n\n## CONFIDENCE BUILDER\nWhat Reed did well that he can build on. Be specific and genuine.`
+      },
+    ];
+
+    /* ── STATE ── */
+    var STATE = {};
+    TOOLS.forEach(function(t) { STATE[t.id] = { files:{}, metrics:{}, result:null }; });
+
+    /* ════════════════════════════
+       LOCAL STORAGE — SCOUT
+    ════════════════════════════ */
+    function getSCOUTRounds() {
+      try { return JSON.parse(localStorage.getItem('tv_scout_rounds') || '[]'); }
+      catch(e) { return []; }
+    }
+    function saveSCOUTRound(round) {
+      var rounds = getSCOUTRounds();
+      round.id = Date.now();
+      round.savedAt = new Date().toISOString();
+      rounds.unshift(round);
+      localStorage.setItem('tv_scout_rounds', JSON.stringify(rounds));
+    }
+    function deleteSCOUTRound(id) {
+      var rounds = getSCOUTRounds().filter(function(r) { return r.id !== id; });
+      localStorage.setItem('tv_scout_rounds', JSON.stringify(rounds));
+      renderSCOUTHistory();
+    }
+
+    /* ════════════════════════════
+       RENDER TOOLS
+    ════════════════════════════ */
+    function renderTools() {
+      var grid = document.getElementById('tool-grid');
+      var panelsCont = document.getElementById('panels-container');
+      var cardsHTML = '';
+      var panelsHTML = '';
+
+      TOOLS.forEach(function(tool) {
+        cardsHTML += '<div class="tool-card" onclick="togglePanel(\'' + tool.id + '\')">' +
+          '<div class="tc-num">' + tool.num + '</div>' +
+          '<div class="tc-name">' + tool.name + '</div>' +
+          '<div class="tc-desc">' + tool.shortDesc + '</div>' +
+          '</div>';
+
+        panelsHTML += buildPanelHTML(tool);
+      });
+
+      grid.innerHTML = cardsHTML;
+      panelsCont.innerHTML = panelsHTML;
+
+      // Init SCOUT history
+      renderSCOUTHistory();
+    }
+
+    /* ════════════════════════════
+       BUILD PANEL HTML
+    ════════════════════════════ */
+    function buildPanelHTML(tool) {
+      var html = '<div class="panel" id="panel-' + tool.id + '">';
+
+      // Header
+      html += '<div class="panel-head">';
+      html += '<div><div class="ph-name">' + tool.num + ' · ' + tool.name + '</div>';
+      html += '<div class="ph-sub">' + tool.shortDesc + '</div></div>';
+      html += '<button class="panel-close" onclick="togglePanel(\'' + tool.id + '\')">✕</button>';
+      html += '</div>';
+
+      // Body
+      html += '<div class="panel-body">';
+      html += buildFieldsHTML(tool);
+
+      // Btn row
+      html += '<div class="btn-row">';
+      html += '<button class="btn btn-p" onclick="runTool(\'' + tool.id + '\')">↗ Run in CADDIE</button>';
+
+      if (tool.id === 'scout') {
+        html += '<button class="btn btn-g" onclick="saveScoutRound()">💾 Save Round</button>';
+      }
+
+      html += '<button class="btn btn-o" onclick="clearPanel(\'' + tool.id + '\')">✕ Clear</button>';
+      html += '</div>';
+
+      // SCOUT history section
+      if (tool.id === 'scout') {
+        html += '<div class="scout-history-wrap">';
+        html += '<div class="sh-title">ROUND HISTORY</div>';
+        html += '<div id="scout-history-panel"></div>';
+        html += '</div>';
+      }
+
+      html += '</div>'; // panel-body
+      html += '</div>'; // panel
+      return html;
+    }
+
+    /* ════════════════════════════
+       BUILD FIELDS HTML
+    ════════════════════════════ */
+    function buildFieldsHTML(tool) {
+      var html = '<div class="field-group">';
+
+      tool.fields.forEach(function(fieldDef) {
+        var cols = fieldDef.row.length;
+        var rowClass = cols === 1 ? 'one' : cols === 2 ? 'two' : 'three';
+        html += '<div class="field-row ' + rowClass + '">';
+
+        fieldDef.row.forEach(function(f) {
+          html += '<div class="fg fl">';
+          html += '<label for="f-' + tool.id + '-' + f.id + '">' + f.label + '</label>';
+
+          if (f.type === 'textarea') {
+            html += '<textarea id="f-' + tool.id + '-' + f.id + '" placeholder="' + (f.ph||'') + '"></textarea>';
+          } else if (f.type === 'select') {
+            html += '<select id="f-' + tool.id + '-' + f.id + '">';
+            (f.opts||[]).forEach(function(opt) {
+              html += '<option value="' + opt + '">' + opt + '</option>';
+            });
+            html += '</select>';
+          } else {
+            html += '<input type="text" id="f-' + tool.id + '-' + f.id + '" placeholder="' + (f.ph||'') + '">';
+          }
+
+          html += '</div>';
+        });
+
+        html += '</div>';
+      });
+
+      html += '</div>';
+      return html;
+    }
+
+    /* ════════════════════════════
+       COLLECT FIELD VALUES
+    ════════════════════════════ */
+    function collectFields(toolId) {
+      var tool = TOOLS.find(function(t) { return t.id === toolId; });
+      var d = {};
+      if (!tool) return d;
+      tool.fields.forEach(function(fieldDef) {
+        fieldDef.row.forEach(function(f) {
+          var el = document.getElementById('f-' + toolId + '-' + f.id);
+          if (el) d[f.id] = el.value.trim();
+        });
+      });
+      return d;
+    }
+
+    /* ════════════════════════════
+       RUN TOOL
+    ════════════════════════════ */
+    function runTool(toolId) {
+      var tool = TOOLS.find(function(t) { return t.id === toolId; });
+      if (!tool) return;
+      var d = collectFields(toolId);
+      var prompt = tool.prompt(d);
+      var url = 'https://claude.ai/new?q=' + encodeURIComponent(prompt);
+      showLaunchModal(url, prompt);
+    }
+
+    /* ════════════════════════════
+       SHOW LAUNCH MODAL
+    ════════════════════════════ */
+    function showLaunchModal(url, prompt) {
+      document.getElementById('lm-text').value = prompt;
+      document.getElementById('lm-link').href = url;
+      document.getElementById('launch-modal').classList.add('open');
+    }
+
+    function closeLaunch() {
+      document.getElementById('launch-modal').classList.remove('open');
+    }
+
+    function copyLaunch() {
+      var ta = document.getElementById('lm-text');
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(ta.value).then(function() {
+          showToast('Prompt copied to clipboard');
+        });
+      } else {
+        ta.select();
+        document.execCommand('copy');
+        showToast('Prompt copied to clipboard');
+      }
+    }
+
+    /* ════════════════════════════
+       PANEL TOGGLE
+    ════════════════════════════ */
+    function togglePanel(toolId) {
+      var target = document.getElementById('panel-' + toolId);
+      var overlay = document.getElementById('panel-overlay');
+      var isOpen = target.classList.contains('open');
+
+      // Close all
+      document.querySelectorAll('.panel').forEach(function(p) {
+        p.classList.remove('open');
+      });
+
+      if (!isOpen) {
+        target.classList.add('open');
+        overlay.classList.add('open');
+      } else {
+        overlay.classList.remove('open');
+      }
+    }
+
+    function closeAllPanels() {
+      document.querySelectorAll('.panel').forEach(function(p) {
+        p.classList.remove('open');
+      });
+      document.getElementById('panel-overlay').classList.remove('open');
+    }
+
+    /* ════════════════════════════
+       CLEAR PANEL
+    ════════════════════════════ */
+    function clearPanel(toolId) {
+      var tool = TOOLS.find(function(t) { return t.id === toolId; });
+      if (!tool) return;
+      tool.fields.forEach(function(fieldDef) {
+        fieldDef.row.forEach(function(f) {
+          var el = document.getElementById('f-' + toolId + '-' + f.id);
+          if (el) {
+            if (el.tagName === 'SELECT') {
+              el.selectedIndex = 0;
+            } else {
+              el.value = '';
+            }
+          }
+        });
+      });
+      showToast('Fields cleared');
+    }
+
+    /* ════════════════════════════
+       SAVE SCOUT ROUND
+    ════════════════════════════ */
+    function saveScoutRound() {
+      var d = collectFields('scout');
+      if (!d.date && !d.course && !d.score) {
+        showToast('Enter at least a date, course, or score before saving.');
+        return;
+      }
+      saveSCOUTRound(d);
+      renderSCOUTHistory();
+      showToast('Round saved to history');
+    }
+
+    /* ════════════════════════════
+       RENDER SCOUT HISTORY
+    ════════════════════════════ */
+    function renderSCOUTHistory() {
+      var panel = document.getElementById('scout-history-panel');
+      if (!panel) return;
+      var rounds = getSCOUTRounds();
+      if (!rounds.length) {
+        panel.innerHTML = '<div style="color:var(--muted);font-size:11px;padding:12px 0;">No rounds saved yet. Enter a round above and click Save Round.</div>';
+        return;
+      }
+
+      var html = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">';
+      html += '<span style="font-size:11px;font-weight:700;color:var(--gold);letter-spacing:1px;">ROUND HISTORY — ' + rounds.length + ' ROUNDS</span>';
+      html += '<button class="btn btn-o" style="font-size:11px;padding:6px 12px;" onclick="exportSCOUTXLSX()">↓ Export Excel</button>';
+      html += '</div>';
+
+      rounds.forEach(function(r) {
+        var diff = (r.score && r.par) ? (parseInt(r.score) - parseInt(r.par)) : null;
+        var diffStr = diff === null ? '—' : diff === 0 ? 'E' : (diff > 0 ? '+' : '') + diff;
+        var diffColor = diff === null ? 'var(--muted)' : diff < 0 ? '#4ADE80' : diff > 0 ? '#EF4444' : 'var(--gold)';
+
+        var fhPct = (r.fh && r.fhatt) ? ((parseInt(r.fh)/parseInt(r.fhatt))*100).toFixed(0)+'%' : '?';
+        var udPct = (r.ud && r.udatt) ? ((parseInt(r.ud)/parseInt(r.udatt))*100).toFixed(0)+'%' : '?';
+        var girPct = r.gir ? ((parseInt(r.gir)/18)*100).toFixed(0)+'%' : '?';
+
+        html += '<div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:10px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;">';
+        html += '<div style="font-size:22px;font-weight:800;font-family:var(--mono);color:'+diffColor+';min-width:40px;text-align:center;">'+diffStr+'</div>';
+        html += '<div style="flex:1;min-width:0;">';
+        html += '<div style="font-size:12px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (r.course||'Unknown course') + '</div>';
+        html += '<div style="font-size:11px;color:var(--muted);">' + (r.date||'No date') + (r.tournament ? ' · ' + r.tournament : '') + '</div>';
+        html += '<div style="font-size:11px;color:var(--faint2);margin-top:2px;">FH: '+fhPct+' · GIR: '+girPct+' · Putts: '+(r.putts||'?')+' · U&D: '+udPct+'</div>';
+        html += '</div>';
+        html += '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">';
+        html += '<div style="font-size:13px;font-weight:700;color:var(--text);font-family:var(--mono);">'+(r.score||'?')+'</div>';
+        html += '<button onclick="deleteSCOUTRound('+r.id+')" title="Delete" style="background:none;border:none;color:#EF4444;cursor:pointer;font-size:18px;line-height:1;padding:0;">×</button>';
+        html += '</div>';
+        html += '</div>';
+      });
+
+      panel.innerHTML = html;
+    }
+
+    /* ════════════════════════════
+       EXPORT SCOUT XLSX
+    ════════════════════════════ */
+    async function exportSCOUTXLSX() {
+      var rounds = getSCOUTRounds();
+      if (!rounds.length) { showToast('No rounds to export.'); return; }
+
+      showToast('Building Excel workbook…');
+
+      try {
+        var wb = new ExcelJS.Workbook();
+        wb.creator = 'TIGER VISION';
+        wb.created = new Date();
+
+        /* ── Sheet 1: Round History ── */
+        var ws = wb.addWorksheet('Round History');
+
+        var hdrFill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF0A2E1C' } };
+        var hdrFont = { bold:true, color:{ argb:'FFC9A84C' }, size:11 };
+        var borderThin = { style:'thin', color:{ argb:'FF1E3D28' } };
+        var allBorders = { top:borderThin, left:borderThin, bottom:borderThin, right:borderThin };
+
+        ws.columns = [
+          { header:'Date',      key:'date',       width:18 },
+          { header:'Course',    key:'course',      width:26 },
+          { header:'Event',     key:'tournament',  width:20 },
+          { header:'Score',     key:'score',       width:9  },
+          { header:'Par',       key:'par',         width:7  },
+          { header:'+/-',       key:'diff',        width:7  },
+          { header:'FH%',       key:'fhpct',       width:8  },
+          { header:'GIR%',      key:'girpct',      width:8  },
+          { header:'Putts',     key:'putts',       width:8  },
+          { header:'U&D%',      key:'udpct',       width:8  },
+          { header:'Sand%',     key:'sspct',       width:8  },
+          { header:'Avg Dist',  key:'dist',        width:10 },
+          { header:'Prox(ft)',  key:'prox',        width:10 },
+        ];
+
+        // Style header row
+        var hdrRow = ws.getRow(1);
+        hdrRow.eachCell(function(cell) {
+          cell.fill = hdrFill;
+          cell.font = hdrFont;
+          cell.border = allBorders;
+          cell.alignment = { horizontal:'center', vertical:'middle' };
+        });
+        hdrRow.height = 24;
+
+        var totalScore = 0, totalPar = 0, totalPutts = 0, totalFH = 0, totalFHatt = 0;
+        var totalGIR = 0, totalUD = 0, totalUDatt = 0, totalSS = 0, totalSSatt = 0;
+        var totalDist = 0, distCount = 0, totalProx = 0, proxCount = 0;
+        var countRounds = 0;
+
+        rounds.forEach(function(r) {
+          var score = parseInt(r.score)||null;
+          var par   = parseInt(r.par)||null;
+          var diff  = (score !== null && par !== null) ? score - par : null;
+          var fh    = parseInt(r.fh)||0, fhatt = parseInt(r.fhatt)||0;
+          var gir   = parseInt(r.gir)||0;
+          var putts = parseInt(r.putts)||null;
+          var ud    = parseInt(r.ud)||0, udatt = parseInt(r.udatt)||0;
+          var ss    = parseInt(r.ss)||0, ssatt = parseInt(r.ssatt)||0;
+          var dist  = parseFloat(r.dist)||null;
+          var prox  = parseFloat(r.prox)||null;
+
+          var fhPct  = fhatt ? Math.round((fh/fhatt)*100) : null;
+          var girPct = Math.round((gir/18)*100);
+          var udPct  = udatt ? Math.round((ud/udatt)*100) : null;
+          var ssPct  = ssatt ? Math.round((ss/ssatt)*100) : null;
+
+          var row = ws.addRow({
+            date:       r.date||'',
+            course:     r.course||'',
+            tournament: r.tournament||'',
+            score:      score,
+            par:        par,
+            diff:       diff !== null ? (diff === 0 ? 'E' : (diff > 0 ? '+' : '') + diff) : '',
+            fhpct:      fhPct !== null ? fhPct+'%' : '',
+            girpct:     girPct+'%',
+            putts:      putts,
+            udpct:      udPct !== null ? udPct+'%' : '',
+            sspct:      ssPct !== null ? ssPct+'%' : '',
+            dist:       dist,
+            prox:       prox,
+          });
+
+          // Row fill by score
+          var rowFill;
+          if (diff !== null) {
+            if (diff < 0) rowFill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF0F3320' } };
+            else if (diff > 0) rowFill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF3A1010' } };
+            else rowFill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF0F2318' } };
+          } else {
+            rowFill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF0F2318' } };
+          }
+          row.eachCell(function(cell) {
+            cell.fill = rowFill;
+            cell.font = { color:{ argb:'FFF0FFF4' }, size:11 };
+            cell.border = allBorders;
+            cell.alignment = { horizontal:'center', vertical:'middle' };
+          });
+          // Date and course left-align
+          row.getCell('date').alignment = { horizontal:'left', vertical:'middle' };
+          row.getCell('course').alignment = { horizontal:'left', vertical:'middle' };
+          row.getCell('tournament').alignment = { horizontal:'left', vertical:'middle' };
+
+          // Diff color
+          var diffCell = row.getCell('diff');
+          if (diff !== null) {
+            if (diff < 0) diffCell.font = { color:{ argb:'FF4ADE80' }, bold:true, size:11 };
+            else if (diff > 0) diffCell.font = { color:{ argb:'FFEF4444' }, bold:true, size:11 };
+            else diffCell.font = { color:{ argb:'FFC9A84C' }, bold:true, size:11 };
+          }
+
+          // Accumulate for averages
+          if (score) { totalScore += score; countRounds++; }
+          if (par) totalPar += par;
+          if (putts) totalPutts += putts;
+          totalFH += fh; totalFHatt += fhatt;
+          totalGIR += gir;
+          totalUD += ud; totalUDatt += udatt;
+          totalSS += ss; totalSSatt += ssatt;
+          if (dist) { totalDist += dist; distCount++; }
+          if (prox) { totalProx += prox; proxCount++; }
+        });
+
+        // Averages row
+        if (countRounds > 0) {
+          var avgScore = (totalScore/countRounds).toFixed(1);
+          var avgPar   = (totalPar/countRounds).toFixed(0);
+          var avgDiff  = ((totalScore - totalPar)/countRounds).toFixed(1);
+          var avgFHPct = totalFHatt ? Math.round((totalFH/totalFHatt)*100)+'%' : '';
+          var avgGIR   = Math.round((totalGIR/(countRounds*18))*100)+'%';
+          var avgPutts = (totalPutts/countRounds).toFixed(1);
+          var avgUD    = totalUDatt ? Math.round((totalUD/totalUDatt)*100)+'%' : '';
+          var avgSS    = totalSSatt ? Math.round((totalSS/totalSSatt)*100)+'%' : '';
+          var avgDist  = distCount ? (totalDist/distCount).toFixed(0) : '';
+          var avgProx  = proxCount ? (totalProx/proxCount).toFixed(0) : '';
+
+          var avgRow = ws.addRow({
+            date: 'AVERAGES (' + countRounds + ' rounds)',
+            course:'',tournament:'',
+            score:parseFloat(avgScore),par:parseInt(avgPar),
+            diff:parseFloat(avgDiff)>0?'+'+parseFloat(avgDiff).toFixed(1):parseFloat(avgDiff).toFixed(1),
+            fhpct:avgFHPct, girpct:avgGIR, putts:parseFloat(avgPutts),
+            udpct:avgUD, sspct:avgSS, dist:avgDist?parseFloat(avgDist):'', prox:avgProx?parseFloat(avgProx):'',
+          });
+          avgRow.eachCell(function(cell) {
+            cell.fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF0A2E1C' } };
+            cell.font = { bold:true, color:{ argb:'FFC9A84C' }, size:11 };
+            cell.border = allBorders;
+            cell.alignment = { horizontal:'center', vertical:'middle' };
+          });
+          avgRow.getCell('date').alignment = { horizontal:'left', vertical:'middle' };
+        }
+
+        /* ── Sheet 2: Stats Summary ── */
+        var ws2 = wb.addWorksheet('Stats Summary');
+        ws2.getColumn(1).width = 30;
+        ws2.getColumn(2).width = 22;
+
+        function addSummaryRow(label, value, isBold) {
+          var r = ws2.addRow([label, value]);
+          r.getCell(1).font = { bold:!!isBold, color:{ argb:'FF6EE7B0' }, size:11 };
+          r.getCell(2).font = { bold:!!isBold, color:{ argb:'FFF0FFF4' }, size:11 };
+          r.getCell(1).fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF0F2318' } };
+          r.getCell(2).fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF0F2318' } };
+          r.getCell(1).border = allBorders;
+          r.getCell(2).border = allBorders;
+          r.getCell(1).alignment = { horizontal:'left', vertical:'middle' };
+          r.getCell(2).alignment = { horizontal:'left', vertical:'middle' };
+        }
+
+        var titleRow = ws2.addRow(['TIGER VISION — SCOUT STATS SUMMARY', '']);
+        titleRow.getCell(1).font = { bold:true, color:{ argb:'FFC9A84C' }, size:14 };
+        titleRow.getCell(1).fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF0A2E1C' } };
+        titleRow.getCell(2).fill = { type:'pattern', pattern:'solid', fgColor:{ argb:'FF0A2E1C' } };
+        ws2.mergeCells('A1:B1');
+        ws2.addRow(['','']);
+
+        addSummaryRow('Rounds Tracked', countRounds, true);
+        addSummaryRow('Avg Score', countRounds ? avgScore : 'N/A');
+        addSummaryRow('Avg Score to Par', countRounds ? (parseFloat(avgDiff)>0?'+':'')+avgDiff : 'N/A');
+        addSummaryRow('Avg Fairways Hit %', avgFHPct||'N/A');
+        addSummaryRow('Avg GIR %', avgGIR||'N/A');
+        addSummaryRow('Avg Putts per Round', countRounds ? (totalPutts/countRounds).toFixed(1) : 'N/A');
+        addSummaryRow('Avg Up & Down %', avgUD||'N/A');
+        addSummaryRow('Avg Sand Save %', avgSS||'N/A');
+        addSummaryRow('Avg Driving Distance', avgDist||'N/A');
+        addSummaryRow('Avg Proximity (ft)', avgProx||'N/A');
+
+        // Best/worst round
+        if (rounds.length) {
+          var scoredRounds = rounds.filter(function(r) { return r.score && r.par; });
+          if (scoredRounds.length) {
+            var best = scoredRounds.reduce(function(a,b) {
+              return (parseInt(a.score)-parseInt(a.par)) < (parseInt(b.score)-parseInt(b.par)) ? a : b;
+            });
+            var worst = scoredRounds.reduce(function(a,b) {
+              return (parseInt(a.score)-parseInt(a.par)) > (parseInt(b.score)-parseInt(b.par)) ? a : b;
+            });
+            ws2.addRow(['','']);
+            var bestDiff = parseInt(best.score)-parseInt(best.par);
+            addSummaryRow('Best Round', best.score+' ('+(bestDiff>0?'+':'')+bestDiff+') — '+(best.course||'?')+' '+( best.date||''), true);
+            var worstDiff = parseInt(worst.score)-parseInt(worst.par);
+            addSummaryRow('Worst Round', worst.score+' ('+(worstDiff>0?'+':'')+worstDiff+') — '+(worst.course||'?')+' '+(worst.date||''));
+          }
+        }
+
+        ws2.addRow(['','']);
+        addSummaryRow('PGA Tour Benchmark Notes', '', true);
+        addSummaryRow('FH% Target (Tour avg)', '62–65%');
+        addSummaryRow('GIR% Target (Tour avg)', '68–72%');
+        addSummaryRow('Putts/Round Target (Tour avg)', '28.5–29.5');
+        addSummaryRow('U&D% Target (Tour avg)', '58–62%');
+        addSummaryRow('Driving Distance Target', '290+ yards');
+
+        ws2.addRow(['','']);
+        addSummaryRow('Generated by', 'TIGER VISION — Reed / Tennessee Golf');
+        addSummaryRow('Date exported', new Date().toLocaleDateString());
+
+        /* ── Download ── */
+        var buf = await wb.xlsx.writeBuffer();
+        var blob = new Blob([buf], { type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'TIGER-VISION-SCOUT-' + new Date().toISOString().split('T')[0] + '.xlsx';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Excel export downloaded');
+
+      } catch(err) {
+        console.error(err);
+        showToast('Export failed — check console');
+      }
+    }
+
+    /* ════════════════════════════
+       TOAST
+    ════════════════════════════ */
+    var toastTimer = null;
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        t.classList.remove('show');
+      }, 2800);
+    }
+
+    /* ════════════════════════════
+       INIT
+    ════════════════════════════ */
+    document.addEventListener('DOMContentLoaded', function() {
+      // Set CADDIE launch btn
+      document.getElementById('caddie-launch-btn').href = 'https://claude.ai/new?q=' + encodeURIComponent(CADDIE_PROMPT);
+
+      // Render tools
+      renderTools();
+
+      // Close modal on overlay click
+      document.getElementById('launch-modal').addEventListener('click', function(e) {
+        if (e.target === this) closeLaunch();
+      });
+    });
+
+  </script>
+</body>
+</html>
